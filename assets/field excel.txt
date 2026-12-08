@@ -1,0 +1,30 @@
+FIELD EXCEL
+
+Input manual (diterapkan ke seluruh baris manifest)
+- JENIS KEMASAN (06/08/10) (DEFAULT = 06)
+- NAMA BARANG
+- TIPE CONTAINER (DRY/RFR) (DEFAULT = DRY)
+- STATUS (FCL/LCL)
+- HAZARDOUS (Y/N)
+- ALAMAT SHIPPER
+- MENGGANGGU (Y/N)
+- PELABUHAN ASAL
+- STATUS MINERBA (Y/N)
+
+Otomatis isi (diterapkan ke seluruh baris manifest)
+- ALAMAT CONSIGNEE = PALOPO
+- PELABUHAN TUJUAN = PALOPO
+- PELABUHAN BONGKAR = PALOPO
+
+Diambil dari setiap baris manifest
+- NO = NO
+- NOMOR CONTAINER = CONTAINER
+- BOOKING NUMBER = ID
+- SIZE CONTAINER = angka pada SIZE (contoh: 20 DC menjadi 20)
+- CONSIGNE = SHIPPER
+- SHIPPER = SHIPPER
+- NOTIFY = LOKASI
+- NOMOR SEAL = SEAL
+
+Diambil dari setiap baris manifest (dengan format khusus)
+- TON = WEIGHT (di file format perlu ' diawal dan . untuk pemisah yang dimana terkadang weight di file manifest ,menggunakan , atau . yg belum cocok dgn kolom ton di file format)
