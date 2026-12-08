@@ -6,7 +6,7 @@ type Props = { settings: ManualManifestSettings; onChange: <K extends keyof Manu
 
 export function ManifestSettingsForm({ settings, onChange, variant = "primary" }: Props) {
   const primary = variant === "primary";
-  return <div><SectionKicker>{primary ? "Info manifest" : "Detail container"}</SectionKicker><div className="grid gap-3 sm:grid-cols-2">{primary ? <>
+  return <div data-motion="field-group"><SectionKicker>{primary ? "Info manifest" : "Detail container"}</SectionKicker><div className="grid gap-3 sm:grid-cols-2">{primary ? <>
     <SelectField label="Jenis kemasan" value={settings.packageType} onChange={(value) => onChange("packageType", value as ManualManifestSettings["packageType"])} options={["06", "08", "10"]} />
     <TextField label="Nama barang" required value={settings.cargoName} onChange={(value) => onChange("cargoName", value)} placeholder="Contoh: NIKEL" />
     <TextField label="Pelabuhan asal" required value={settings.originPort} onChange={(value) => onChange("originPort", value)} placeholder="Contoh: MAKASSAR" />
