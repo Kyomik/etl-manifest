@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isSupportedManifestFile, maxManifestUploadBytes } from "@/config/manifest";
 import type { ManualManifestSettings } from "@/features/manifest/domain/types";
 
 export type ProcessingStatus = "idle" | "processing" | "success" | "error";
@@ -36,8 +37,8 @@ export function useManifestProcessing() {
 
   function selectFile(nextFile: File | undefined) {
     if (!nextFile) return;
-    if (!/\.(xls|xlsx)$/i.test(nextFile.name)) return showError("Gunakan file Excel berformat .xls atau .xlsx.");
-    if (nextFile.size > 20 * 1024 * 1024) return showError("Ukuran file maksimal 20 MB.");
+    if (!isSupportedManifestFile(nextFile.name)) return showError("Gunakan file Excel berformat .xls atau .xlsx.");
+    if (nextFile.size > maxManifestUploadBytes) return showError(`Ukuran file maksimal ${maxManifestUploadBytes / 1024 / 1024} MB.`);
     setFile(nextFile); setStatus("idle"); setMessage("");
   }
 

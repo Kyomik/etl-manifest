@@ -1,9 +1,8 @@
 import ExcelJS from "exceljs";
+import { manifestServerConfig } from "@/config/manifest-server";
 
 import type { ManifestTemplateWriter } from "../application/process-manifest";
 import type { TargetRow } from "../domain/types";
-
-const TARGET_SHEET = "container";
 
 function normalize(value: unknown) {
   return String(value ?? "").trim().replace(/\s+/g, " ").toUpperCase();
@@ -13,12 +12,13 @@ export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
   async write(template: Buffer, rows: TargetRow[]): Promise<Uint8Array> {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(template as unknown as ArrayBuffer);
-    const sheet = workbook.getWorksheet(TARGET_SHEET);
+    const sheet = workbook.getWorksheet(manifestServerConfig.targetSheet);
     if (!sheet) throw new Error("Sheet container tidak ditemukan pada template.");
 
     const headerRow = this.findHeaderRow(sheet);
     const dataStartRow = headerRow + 1;
     const headers = this.headers(sheet, headerRow);
+    const packagingOptions = this.readPackagingOptions(workbook);
     const requiredTargets = Object.keys(rows[0] ?? {});
     const missing = requiredTargets.filter((header) => !headers.has(header));
     if (missing.length) throw new Error(`Kolom template tidak ditemukan: ${missing.join(", ")}.`);
@@ -36,6 +36,18 @@ export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
         const cell = sheet.getCell(rowNumber, headers.get(header)!);
         // Ton remains textual so Excel does not reinterpret the separator.
         cell.value = header === "TON*" ? String(value) : value;
+        // ExcelJS does not read the x14 validation extension used by the
+        // template for this field. Mirror the template's own options only
+        // when needed so ExcelJS does not drop the dropdown on export.
+        if (header === "JENIS KEMASAN*" && packagingOptions.length) {
+          cell.dataValidation = {
+            type: "list",
+            allowBlank: false,
+            formulae: [`"${packagingOptions.join(",")}"`],
+            showErrorMessage: true,
+            showInputMessage: true,
+          };
+        }
       });
     });
     return new Uint8Array(await workbook.xlsx.writeBuffer());
@@ -57,6 +69,14 @@ export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
       if (value) headers.set(value, col);
     }
     return headers;
+  }
+
+  private readPackagingOptions(workbook: ExcelJS.Workbook) {
+    const sheet = workbook.getWorksheet(manifestServerConfig.packagingSheet);
+    if (!sheet) return [];
+    return [6, 7, 8]
+      .map((row) => String(sheet.getCell(`A${row}`).value ?? "").trim())
+      .filter(Boolean);
   }
 
   private clearValues(sheet: ExcelJS.Worksheet, startRow: number, endRow: number) {

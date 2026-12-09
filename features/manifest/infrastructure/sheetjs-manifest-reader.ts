@@ -1,9 +1,9 @@
 import * as XLSX from "xlsx";
+import { manifestServerConfig } from "@/config/manifest-server";
 
 import type { ManifestReader } from "../application/process-manifest";
 import type { SourceRow } from "../domain/types";
 
-const SOURCE_SHEET = "PPO";
 const REQUIRED_HEADERS = ["NO", "CONTAINER", "WEIGHT"];
 
 function normalize(value: unknown) {
@@ -13,7 +13,7 @@ function normalize(value: unknown) {
 export class SheetJsManifestReader implements ManifestReader {
   read(input: ArrayBuffer): SourceRow[] {
     const workbook = XLSX.read(input, { type: "array", cellDates: true });
-    const sheet = workbook.Sheets[SOURCE_SHEET] ?? workbook.Sheets[workbook.SheetNames[0]];
+    const sheet = workbook.Sheets[manifestServerConfig.sourceSheet] ?? workbook.Sheets[workbook.SheetNames[0]];
     if (!sheet) throw new Error("Sheet manifest tidak ditemukan.");
     const range = XLSX.utils.decode_range(sheet["!ref"] ?? "A1:A1");
     const headerRow = this.findHeaderRow(sheet, range);

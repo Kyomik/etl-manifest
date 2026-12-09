@@ -1,11 +1,12 @@
 import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { isSupportedManifestFile, maxManifestUploadBytes } from "@/config/manifest";
+import { manifestServerConfig } from "@/config/manifest-server";
 import { ProcessManifest } from "@/features/manifest/application/process-manifest";
 import { parseManualManifestSettings } from "@/features/manifest/application/parse-manifest-settings";
 import { ExcelJsTemplateWriter } from "@/features/manifest/infrastructure/exceljs-template-writer";
+import { officialManifestTemplatePath } from "@/features/manifest/infrastructure/official-template";
 import { SheetJsManifestReader } from "@/features/manifest/infrastructure/sheetjs-manifest-reader";
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const processor = new ProcessManifest(new SheetJsManifestReader(), new ExcelJsTemplateWriter());
 
 export async function POST(request: Request) {
@@ -13,11 +14,11 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const manifest = formData.get("manifest");
     if (!(manifest instanceof File)) return Response.json({ error: "Pilih file manifest terlebih dahulu." }, { status: 400 });
-    if (!/\.(xls|xlsx)$/i.test(manifest.name)) return Response.json({ error: "File harus berformat .xls atau .xlsx." }, { status: 400 });
-    if (manifest.size > MAX_FILE_SIZE) return Response.json({ error: "Ukuran file maksimal 20 MB." }, { status: 400 });
-    const template = await readFile(path.join(process.cwd(), "assets", "format_manifest_container_bongkar.xlsx"));
+    if (!isSupportedManifestFile(manifest.name)) return Response.json({ error: "File harus berformat .xls atau .xlsx." }, { status: 400 });
+    if (manifest.size > maxManifestUploadBytes) return Response.json({ error: `Ukuran file maksimal ${maxManifestUploadBytes / 1024 / 1024} MB.` }, { status: 400 });
+    const template = await readFile(officialManifestTemplatePath(process.cwd()));
     const result = await processor.execute(await manifest.arrayBuffer(), template, parseManualManifestSettings(formData));
-    const filename = `manifest-bongkar-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const filename = `${manifestServerConfig.outputPrefix}-${new Date().toISOString().slice(0, 10)}.xlsx`;
     const responseBody = new Uint8Array(result.file).buffer as ArrayBuffer;
     return new Response(responseBody, { headers: { "Cache-Control": "no-store", "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename=\"${filename}\"`, "X-Processed-Rows": String(result.summary.processedRows) } });
   } catch (error) {

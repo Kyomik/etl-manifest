@@ -42,6 +42,11 @@ pnpm dev
 
 Buka `http://localhost:3000`.
 
+Konfigurasi environment dapat disalin dari `.env.example`. Batas upload, nama
+sheet, template runtime, dan prefix nama file hasil tidak perlu ditulis ulang
+di source code. Nilai bisnis seperti opsi dropdown tetap mengikuti template
+Excel dan aturan domain.
+
 ## Script
 
 ```bash
@@ -118,7 +123,7 @@ Install command: pnpm install
 Build command: pnpm build
 ```
 
-Folder `assets/` harus tetap masuk repository karena template Excel dibaca saat route processing berjalan.
+Folder `assets/` harus tetap masuk repository karena template Excel dibaca saat route processing berjalan. Sumber resmi yang dipakai adalah `format bongkar.xlsx` hasil konversi dari `format bongkar.xls`. Keduanya disimpan sebagai referensi. Jika validasi Excel extension tidak terbaca oleh ExcelJS, opsi dropdown akan dicerminkan dari sheet `jenis_kemasan` milik template, bukan dari daftar hardcode aplikasi.
 
 ## Catatan production
 

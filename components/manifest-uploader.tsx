@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, LoaderCircle } from "lucide-react";
+import { manifestConfig } from "@/config/manifest";
 import { Button } from "@/components/ui/button";
 import { ManifestDropzone } from "@/components/manifest/manifest-dropzone";
 import { ManifestSettingsForm } from "@/components/manifest/manifest-settings-form";
@@ -11,12 +12,12 @@ export function ManifestUploader() {
   const { inputRef, file, status, message, settings, ready, selectFile, removeFile, processFile, updateSetting } = useManifestProcessing();
 
   return <div data-motion="panel" className="flex flex-col border-y border-[#d8d2c7] py-4 sm:py-5">
-    <input ref={inputRef} className="sr-only" type="file" accept=".xls,.xlsx" onChange={(event) => selectFile(event.target.files?.[0])} />
+    <input ref={inputRef} className="sr-only" type="file" accept={manifestConfig.acceptedExtensions.map((extension) => `.${extension}`).join(",")} onChange={(event) => selectFile(event.target.files?.[0])} />
     <form autoComplete="on" onSubmit={(event) => { event.preventDefault(); void processFile(); }}>
       <div className="grid gap-7 md:grid-cols-[minmax(240px,0.9fr)_minmax(0,1.1fr)] md:gap-10 md:items-start">
         <div>
           <ManifestDropzone file={file} inputRef={inputRef} onSelect={selectFile} onRemove={removeFile} />
-          <p className="mt-2 text-xs text-[#657078]">Maksimal 20 MB</p>
+          <p className="mt-2 text-xs text-[#657078]">Maksimal {manifestConfig.maxUploadMb} MB</p>
           <div className="mt-6"><ManifestSettingsForm settings={settings} onChange={updateSetting} variant="primary" /></div>
         </div>
         <div>
