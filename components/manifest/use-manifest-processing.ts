@@ -34,6 +34,7 @@ export function useManifestProcessing() {
 
   const updateSetting = <K extends keyof ManualManifestSettings>(key: K, value: ManualManifestSettings[K]) => setSettings((current) => ({ ...current, [key]: value }));
   const showError = (error: string) => { setStatus("error"); setMessage(error); };
+  const dismissMessage = () => { setStatus("idle"); setMessage(""); };
 
   function selectFile(nextFile: File | undefined) {
     if (!nextFile) return;
@@ -59,5 +60,5 @@ export function useManifestProcessing() {
 
   function removeFile() { setFile(null); setStatus("idle"); setMessage(""); if (inputRef.current) inputRef.current.value = ""; }
   const ready = Boolean(file && settings.cargoName.trim() && settings.shipperAddress.trim() && settings.originPort.trim());
-  return { inputRef, file, status, message, settings, ready, selectFile, removeFile, processFile, updateSetting };
+  return { inputRef, file, status, message, settings, ready, selectFile, removeFile, processFile, updateSetting, dismissMessage };
 }

@@ -9,7 +9,7 @@ import { ManifestStatus } from "@/components/manifest/manifest-status";
 import { useManifestProcessing } from "@/components/manifest/use-manifest-processing";
 
 export function ManifestUploader() {
-  const { inputRef, file, status, message, settings, ready, selectFile, removeFile, processFile, updateSetting } = useManifestProcessing();
+  const { inputRef, file, status, message, settings, ready, selectFile, removeFile, processFile, updateSetting, dismissMessage } = useManifestProcessing();
 
   return <div data-motion="panel" className="flex flex-col border-y border-[#d8d2c7] py-4 sm:py-5">
     <input ref={inputRef} className="sr-only" type="file" accept={manifestConfig.acceptedExtensions.map((extension) => `.${extension}`).join(",")} onChange={(event) => selectFile(event.target.files?.[0])} />
@@ -22,7 +22,6 @@ export function ManifestUploader() {
         </div>
         <div>
           <ManifestSettingsForm settings={settings} onChange={updateSetting} variant="secondary" />
-          {message && status !== "processing" && <ManifestStatus status={status === "success" ? "success" : "error"} message={message} />}
           <Button data-motion="hover" type="submit" size="lg" className="mt-7 w-full rounded-full bg-[#18212b] text-[#f4f1ea] hover:bg-[#ea5b3f]" disabled={!ready || status === "processing"}>
             {status === "processing" ? <LoaderCircle className="animate-spin" /> : <Download />}
             {status === "processing" ? "Memproses manifest…" : "Proses dan unduh hasil"}
@@ -30,5 +29,6 @@ export function ManifestUploader() {
         </div>
       </div>
     </form>
+    {message && status !== "processing" && <ManifestStatus status={status === "success" ? "success" : "error"} message={message} onDismiss={dismissMessage} />}
   </div>;
 }
