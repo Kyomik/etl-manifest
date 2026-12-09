@@ -9,8 +9,6 @@ export function ManifestSettingsForm({ settings, onChange, variant = "primary" }
   return <div data-motion="field-group"><SectionKicker>{primary ? "Info manifest" : "Detail container"}</SectionKicker><div className="grid gap-3 sm:grid-cols-2">{primary ? <>
     <SelectField label="Jenis kemasan" value={settings.packageType} onChange={(value) => onChange("packageType", value as ManualManifestSettings["packageType"])} options={["06", "08", "10"]} />
     <TextField label="Nama barang" required value={settings.cargoName} onChange={(value) => onChange("cargoName", value)} placeholder="Contoh: NIKEL" />
-    <TextField label="Pelabuhan asal" required value={settings.originPort} onChange={(value) => onChange("originPort", value)} placeholder="Contoh: MAKASSAR" />
-    <TextField label="Alamat shipper" required value={settings.shipperAddress} onChange={(value) => onChange("shipperAddress", value)} placeholder="Contoh: PALOPO" maxLength={50} />
   </> : <>
     <SelectField label="Tipe container" value={settings.containerType} onChange={(value) => onChange("containerType", value as ManualManifestSettings["containerType"])} options={["DRY", "RFR"]} />
     <SelectField label="Status" value={settings.cargoStatus} onChange={(value) => onChange("cargoStatus", value as ManualManifestSettings["cargoStatus"])} options={["FCL", "LCL"]} />
@@ -21,8 +19,8 @@ export function ManifestSettingsForm({ settings, onChange, variant = "primary" }
 }
 
 function TextField({ label, required, value, onChange, placeholder, maxLength }: { label: string; required?: boolean; value: string; onChange: (value: string) => void; placeholder: string; maxLength?: number }) {
-  const name = label === "Nama barang" ? "cargoName" : label === "Pelabuhan asal" ? "originPort" : "shipperAddress";
-  const autoComplete = label === "Nama barang" ? "organization" : "address-level2";
+  const name = "cargoName";
+  const autoComplete = "organization";
   return <label className="block"><FormLabel label={label} required={required} /><TextInput name={name} autoComplete={autoComplete} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} maxLength={maxLength} /></label>;
 }
 

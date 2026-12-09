@@ -6,7 +6,7 @@ import type { ManualManifestSettings } from "@/features/manifest/domain/types";
 
 export type ProcessingStatus = "idle" | "processing" | "success" | "error";
 
-const initialSettings: ManualManifestSettings = { packageType: "06", cargoName: "", containerType: "DRY", cargoStatus: "FCL", hazardous: "N", shipperAddress: "", disturbing: "N", originPort: "", minerbaStatus: "N" };
+const initialSettings: ManualManifestSettings = { packageType: "06", cargoName: "", containerType: "DRY", cargoStatus: "FCL", hazardous: "N", disturbing: "N", minerbaStatus: "N" };
 const SETTINGS_STORAGE_KEY = "manifestflow:manual-settings";
 
 export function useManifestProcessing() {
@@ -44,7 +44,7 @@ export function useManifestProcessing() {
   }
 
   async function processFile() {
-    if (!file || !settings.cargoName.trim() || !settings.shipperAddress.trim() || !settings.originPort.trim()) return;
+    if (!file || !settings.cargoName.trim()) return;
     setStatus("processing"); setMessage("");
     try {
       const body = new FormData(); body.set("manifest", file);
@@ -59,6 +59,6 @@ export function useManifestProcessing() {
   }
 
   function removeFile() { setFile(null); setStatus("idle"); setMessage(""); if (inputRef.current) inputRef.current.value = ""; }
-  const ready = Boolean(file && settings.cargoName.trim() && settings.shipperAddress.trim() && settings.originPort.trim());
+  const ready = Boolean(file && settings.cargoName.trim());
   return { inputRef, file, status, message, settings, ready, selectFile, removeFile, processFile, updateSetting, dismissMessage };
 }

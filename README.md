@@ -105,9 +105,9 @@ Menambahkan mapping baru dilakukan melalui aturan deklaratif tersebut.
 
 - File harus berekstensi `.xls` atau `.xlsx`.
 - Ukuran file maksimal 20 MB.
-- Alamat shipper maksimal 50 karakter.
+- Alamat shipper dan pelabuhan asal diisi otomatis sebagai `SURABAYA`.
 - Karakter `&` ditolak pada input teks yang divalidasi.
-- Alamat shipper dibuat sebagai input satu baris.
+- Alamat shipper dan pelabuhan asal tidak lagi diinput manual.
 - `WEIGHT` dikonversi dari kilogram ke ton.
 - Nilai TON ditulis sebagai teks dengan tiga angka desimal dan titik sebagai separator desimal.
 

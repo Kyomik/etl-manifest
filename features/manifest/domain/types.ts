@@ -6,9 +6,7 @@ export type ManualManifestSettings = {
   containerType: "DRY" | "RFR";
   cargoStatus: "FCL" | "LCL";
   hazardous: "Y" | "N";
-  shipperAddress: string;
   disturbing: "Y" | "N";
-  originPort: string;
   minerbaStatus: "Y" | "N";
 };
 
