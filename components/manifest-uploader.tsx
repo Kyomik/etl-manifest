@@ -14,19 +14,22 @@ export function ManifestUploader() {
   return <div data-motion="panel" className="flex flex-col border-y border-[#d8d2c7] py-4 sm:py-5">
     <input ref={inputRef} className="sr-only" type="file" accept={manifestConfig.acceptedExtensions.map((extension) => `.${extension}`).join(",")} onChange={(event) => selectFile(event.target.files?.[0])} />
     <form autoComplete="on" onSubmit={(event) => { event.preventDefault(); void processFile(); }}>
-      <div className="grid gap-7 md:grid-cols-[minmax(240px,0.9fr)_minmax(0,1.1fr)] md:gap-10 md:items-start">
+      <div className="grid gap-7 md:grid-cols-[minmax(240px,0.9fr)_minmax(0,1.1fr)] md:items-start md:gap-x-10">
         <div>
           <ManifestDropzone file={file} inputRef={inputRef} onSelect={selectFile} onRemove={removeFile} />
           <p className="mt-2 text-xs text-[#657078]">Maksimal {manifestConfig.maxUploadMb} MB</p>
           <div className="mt-6"><ManifestSettingsForm settings={settings} onChange={updateSetting} variant="primary" /></div>
         </div>
-        <div>
+        <div className="md:self-end">
           <ManifestSettingsForm settings={settings} onChange={updateSetting} variant="secondary" />
-          <Button data-motion="hover" type="submit" size="lg" className="mt-7 w-full rounded-full bg-[#18212b] text-[#f4f1ea] hover:bg-[#ea5b3f]" disabled={!ready || status === "processing"}>
-            {status === "processing" ? <LoaderCircle className="animate-spin" /> : <Download />}
-            {status === "processing" ? "Memproses manifest…" : "Proses dan unduh hasil"}
-          </Button>
         </div>
+      </div>
+      <div className="mt-6 grid md:grid-cols-[minmax(240px,0.9fr)_minmax(0,1.1fr)] md:gap-x-10">
+        <div aria-hidden="true" />
+        <Button data-motion="hover" type="submit" size="lg" className="w-full rounded-full bg-[#18212b] text-[#f4f1ea] hover:bg-[#ea5b3f]" disabled={!ready || status === "processing"}>
+          {status === "processing" ? <LoaderCircle className="animate-spin" /> : <Download />}
+          {status === "processing" ? "Memproses manifest..." : "Proses dan unduh hasil"}
+        </Button>
       </div>
     </form>
     {message && status !== "processing" && <ManifestStatus status={status === "success" ? "success" : "error"} message={message} onDismiss={dismissMessage} />}
