@@ -1,4 +1,4 @@
-import { manifestFieldRules, toTargetRow } from "../domain/field-rules";
+import { manifestFieldRules, toTargetRow, type FieldRule } from "../domain/field-rules";
 import type { ManualManifestSettings, ProcessedWorkbook, SourceRow } from "../domain/types";
 
 export interface ManifestReader {
@@ -10,14 +10,18 @@ export interface ManifestTemplateWriter {
 }
 
 export class ProcessManifest {
-  constructor(private readonly reader: ManifestReader, private readonly writer: ManifestTemplateWriter) {}
+  constructor(
+    private readonly reader: ManifestReader,
+    private readonly writer: ManifestTemplateWriter,
+    private readonly rules: FieldRule[] = manifestFieldRules,
+  ) {}
 
-  async execute(input: ArrayBuffer, template: Buffer, settings: ManualManifestSettings): Promise<ProcessedWorkbook> {
+  async execute(input: ArrayBuffer, template: Buffer, settings?: ManualManifestSettings): Promise<ProcessedWorkbook> {
     const sourceRows = this.reader.read(input);
-    const rows = sourceRows.map((row) => toTargetRow(row, settings));
+    const rows = sourceRows.map((row) => toTargetRow(row, settings, this.rules));
     return {
       file: await this.writer.write(template, rows),
-      summary: { processedRows: rows.length, appliedFields: manifestFieldRules.map((rule) => rule.label) },
+      summary: { processedRows: rows.length, appliedFields: this.rules.map((rule) => rule.label) },
     };
   }
 

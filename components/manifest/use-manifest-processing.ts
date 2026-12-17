@@ -9,7 +9,7 @@ export type ProcessingStatus = "idle" | "processing" | "success" | "error";
 const initialSettings: ManualManifestSettings = { packageType: "06", cargoName: "", containerType: "DRY", cargoStatus: "FCL", hazardous: "N", disturbing: "N", minerbaStatus: "N" };
 const SETTINGS_STORAGE_KEY = "manifestflow:manual-settings";
 
-export function useManifestProcessing() {
+export function useManifestProcessing({ mode = "bongkar" }: { mode?: "bongkar" | "muat" } = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<ProcessingStatus>("idle");
@@ -44,21 +44,21 @@ export function useManifestProcessing() {
   }
 
   async function processFile() {
-    if (!file || !settings.cargoName.trim()) return;
+    if (!file || (mode === "bongkar" && !settings.cargoName.trim())) return;
     setStatus("processing"); setMessage("");
     try {
-      const body = new FormData(); body.set("manifest", file);
-      Object.entries(settings).forEach(([key, value]) => body.set(key, value));
+      const body = new FormData(); body.set("manifest", file); body.set("mode", mode);
+      if (mode === "bongkar") Object.entries(settings).forEach(([key, value]) => body.set(key, value));
       const response = await fetch("/api/manifest/process", { method: "POST", body });
       if (!response.ok) { const data = (await response.json()) as { error?: string }; throw new Error(data.error ?? "File belum dapat diproses."); }
       const url = URL.createObjectURL(await response.blob()); const link = document.createElement("a");
-      link.href = url; link.download = "manifest-bongkar-terisi.xlsx"; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+      link.href = url; link.download = `manifest-${mode}-terisi.xlsx`; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
       setStatus("success"); setMessage(`${response.headers.get("X-Processed-Rows") ?? "0"} baris berhasil diproses. File hasil telah diunduh.`);
       setFile(null); setSettings(initialSettings); if (inputRef.current) inputRef.current.value = "";
     } catch (error) { showError(error instanceof Error ? error.message : "Terjadi kesalahan saat memproses file."); }
   }
 
   function removeFile() { setFile(null); setStatus("idle"); setMessage(""); if (inputRef.current) inputRef.current.value = ""; }
-  const ready = Boolean(file && settings.cargoName.trim());
+  const ready = Boolean(file && (mode === "muat" || settings.cargoName.trim()));
   return { inputRef, file, status, message, settings, ready, selectFile, removeFile, processFile, updateSetting, dismissMessage };
 }

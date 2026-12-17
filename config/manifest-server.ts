@@ -6,6 +6,12 @@ export const manifestServerConfig = {
   sourceSheet: envOrDefault("MANIFEST_SOURCE_SHEET", "PPO"),
   targetSheet: envOrDefault("MANIFEST_TARGET_SHEET", "container"),
   packagingSheet: envOrDefault("MANIFEST_PACKAGING_SHEET", "jenis_kemasan"),
-  templateFile: envOrDefault("MANIFEST_TEMPLATE_FILE", "format bongkar.xlsx"),
-  outputPrefix: envOrDefault("MANIFEST_OUTPUT_PREFIX", "manifest-bongkar"),
+  templates: {
+    bongkar: envOrDefault("MANIFEST_TEMPLATE_FILE", "format bongkar.xlsx"),
+    muat: envOrDefault("MANIFEST_MUAT_TEMPLATE_FILE", "format muat.xlsx"),
+  },
+  outputPrefixes: {
+    bongkar: envOrDefault("MANIFEST_OUTPUT_PREFIX", "manifest-bongkar"),
+    muat: envOrDefault("MANIFEST_MUAT_OUTPUT_PREFIX", "manifest-muat"),
+  },
 };

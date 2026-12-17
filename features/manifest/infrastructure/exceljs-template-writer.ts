@@ -8,11 +8,15 @@ function normalize(value: unknown) {
   return String(value ?? "").trim().replace(/\s+/g, " ").toUpperCase();
 }
 
+type WriterOptions = { targetSheet?: string; packagingSheet?: string };
+
 export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
+  constructor(private readonly options: WriterOptions = {}) {}
+
   async write(template: Buffer, rows: TargetRow[]): Promise<Uint8Array> {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(template as unknown as ArrayBuffer);
-    const sheet = workbook.getWorksheet(manifestServerConfig.targetSheet);
+    const sheet = workbook.getWorksheet(this.options.targetSheet ?? manifestServerConfig.targetSheet);
     if (!sheet) throw new Error("Sheet container tidak ditemukan pada template.");
 
     const headerRow = this.findHeaderRow(sheet);
@@ -72,7 +76,7 @@ export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
   }
 
   private readPackagingOptions(workbook: ExcelJS.Workbook) {
-    const sheet = workbook.getWorksheet(manifestServerConfig.packagingSheet);
+    const sheet = workbook.getWorksheet(this.options.packagingSheet ?? manifestServerConfig.packagingSheet);
     if (!sheet) return [];
     return [6, 7, 8]
       .map((row) => String(sheet.getCell(`A${row}`).value ?? "").trim())

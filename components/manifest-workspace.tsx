@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FileInput, PackageOpen } from "lucide-react";
 import { ManifestUploader } from "@/components/manifest-uploader";
+import { MuatUploader } from "@/components/muat-uploader";
 import { ManifestMotion } from "@/components/ui/manifest-motion";
 
 type ManifestMode = "bongkar" | "muat";
@@ -19,5 +20,5 @@ function BinderNav({ mode, onChange }: { mode: ManifestMode; onChange: (mode: Ma
 }
 
 function MuatPanel() {
-  return <div data-motion="panel" className="border-y border-[#d8d2c7] py-10"><div className="max-w-lg"><p data-motion="field-group" className="text-xs font-bold uppercase tracking-[0.14em] text-[#ea5b3f]">Workflow muat</p><h2 data-motion="field-group" className="mt-3 text-2xl font-bold tracking-tight">Mapping manifest muat belum diaktifkan.</h2><p data-motion="field-group" className="mt-3 text-sm leading-6 text-[#657078]">Navigasinya sudah tersedia. Form dan aturan ekspor muat akan memakai konfigurasi terpisah agar tidak bercampur dengan proses bongkar.</p><span data-motion="field-group" className="mt-6 inline-flex rounded-full bg-[#eee9df] px-4 py-2 text-xs font-semibold text-[#657078]">Segera tersedia</span></div></div>;
+  return <div><p data-motion="field-group" className="mb-3 max-w-2xl text-sm leading-6 text-[#657078]">Upload manifest muat, lalu kolom yang tercantum di `field muat.txt` akan disalin ke template muat.</p><MuatUploader /></div>;
 }

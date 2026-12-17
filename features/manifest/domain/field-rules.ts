@@ -63,6 +63,6 @@ export const manifestFieldRules: FieldRule[] = [
   { targetHeader: "STATUS MINERBA", label: "Status minerba", resolve: (_, settings) => settings.minerbaStatus },
 ];
 
-export function toTargetRow(source: SourceRow, settings: ManualManifestSettings): TargetRow {
-  return Object.fromEntries(manifestFieldRules.map((rule) => [rule.targetHeader, rule.resolve(source, settings)]));
+export function toTargetRow(source: SourceRow, settings: ManualManifestSettings | undefined, rules: FieldRule[] = manifestFieldRules): TargetRow {
+  return Object.fromEntries(rules.map((rule) => [rule.targetHeader, rule.resolve(source, settings as ManualManifestSettings)]));
 }

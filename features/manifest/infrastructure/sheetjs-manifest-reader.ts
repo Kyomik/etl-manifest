@@ -4,21 +4,28 @@ import { manifestServerConfig } from "@/config/manifest-server";
 import type { ManifestReader } from "../application/process-manifest";
 import type { SourceRow } from "../domain/types";
 
-const REQUIRED_HEADERS = ["NO", "CONTAINER", "WEIGHT"];
+type ReaderOptions = {
+  sourceSheet?: string;
+  requiredHeaders?: string[];
+  headerAliases?: Record<string, string>;
+};
 
 function normalize(value: unknown) {
   return String(value ?? "").trim().replace(/\s+/g, " ").toUpperCase();
 }
 
 export class SheetJsManifestReader implements ManifestReader {
+  constructor(private readonly options: ReaderOptions = {}) {}
+
   read(input: ArrayBuffer): SourceRow[] {
     const workbook = XLSX.read(input, { type: "array", cellDates: true });
-    const sheet = workbook.Sheets[manifestServerConfig.sourceSheet] ?? workbook.Sheets[workbook.SheetNames[0]];
+    const sheet = workbook.Sheets[this.options.sourceSheet ?? manifestServerConfig.sourceSheet] ?? workbook.Sheets[workbook.SheetNames[0]];
     if (!sheet) throw new Error("Sheet manifest tidak ditemukan.");
     const range = XLSX.utils.decode_range(sheet["!ref"] ?? "A1:A1");
     const headerRow = this.findHeaderRow(sheet, range);
     const headers = this.headers(sheet, headerRow, range);
-    const missing = REQUIRED_HEADERS.filter((header) => !headers.has(header));
+    const requiredHeaders = this.options.requiredHeaders ?? ["NO", "CONTAINER", "WEIGHT"];
+    const missing = requiredHeaders.filter((header) => !headers.has(header));
     if (missing.length) throw new Error(`Kolom manifest tidak ditemukan: ${missing.join(", ")}.`);
 
     const rows: SourceRow[] = [];
@@ -39,8 +46,12 @@ export class SheetJsManifestReader implements ManifestReader {
   private findHeaderRow(sheet: XLSX.WorkSheet, range: XLSX.Range) {
     for (let row = range.s.r; row <= Math.min(range.e.r, 30); row += 1) {
       const values = new Set<string>();
-      for (let col = range.s.c; col <= range.e.c; col += 1) values.add(normalize(sheet[XLSX.utils.encode_cell({ r: row, c: col })]?.v));
-      if (REQUIRED_HEADERS.every((header) => values.has(header))) return row;
+      for (let col = range.s.c; col <= range.e.c; col += 1) {
+        const header = normalize(sheet[XLSX.utils.encode_cell({ r: row, c: col })]?.v);
+        values.add(this.options.headerAliases?.[header] ?? header);
+      }
+      const requiredHeaders = this.options.requiredHeaders ?? ["NO", "CONTAINER", "WEIGHT"];
+      if (requiredHeaders.every((header) => values.has(header))) return row;
     }
     throw new Error("Baris header manifest tidak ditemukan.");
   }
@@ -49,7 +60,7 @@ export class SheetJsManifestReader implements ManifestReader {
     const headers = new Map<string, number>();
     for (let col = range.s.c; col <= range.e.c; col += 1) {
       const header = normalize(sheet[XLSX.utils.encode_cell({ r: row, c: col })]?.v);
-      if (header) headers.set(header, col);
+      if (header) headers.set(this.options.headerAliases?.[header] ?? header, col);
     }
     return headers;
   }

@@ -97,9 +97,17 @@ Mapping kolom berada di:
 
 ```text
 features/manifest/domain/field-rules.ts
+features/manifest/domain/field-muat.ts
 ```
 
-Menambahkan mapping baru dilakukan melalui aturan deklaratif tersebut.
+Menambahkan mapping baru dilakukan melalui aturan deklaratif tersebut. Bongkar
+menggunakan parameter manualnya sendiri, sedangkan muat bersifat pure copy dari
+kolom sumber yang tercantum di `assets/field muat.txt`.
+
+Template muat yang dipakai saat ekspor adalah `assets/format muat.xlsx` pada
+sheet `container-muat`. File `.xls` dan `.xlsx` sama-sama diterima sebagai
+sumber upload; hasil selalu `.xlsx` agar struktur template, style, validasi,
+dan sheet pendukung tetap terjaga.
 
 ## Aturan input penting
 
