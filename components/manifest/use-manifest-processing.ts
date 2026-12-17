@@ -9,7 +9,7 @@ export type ProcessingStatus = "idle" | "processing" | "success" | "error";
 const initialSettings: ManualManifestSettings = { packageType: "06", cargoName: "", containerType: "DRY", cargoStatus: "FCL", hazardous: "N", disturbing: "N", minerbaStatus: "N" };
 const SETTINGS_STORAGE_KEY = "manifestflow:manual-settings";
 
-export function useManifestProcessing({ mode = "bongkar" }: { mode?: "bongkar" | "muat" } = {}) {
+export function useManifestProcessing({ mode = "bongkar", onProcessingChange }: { mode?: "bongkar" | "muat"; onProcessingChange?: (processing: boolean) => void } = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<ProcessingStatus>("idle");
@@ -45,7 +45,7 @@ export function useManifestProcessing({ mode = "bongkar" }: { mode?: "bongkar" |
 
   async function processFile() {
     if (!file || (mode === "bongkar" && !settings.cargoName.trim())) return;
-    setStatus("processing"); setMessage("");
+    setStatus("processing"); setMessage(""); onProcessingChange?.(true);
     try {
       const body = new FormData(); body.set("manifest", file); body.set("mode", mode);
       if (mode === "bongkar") Object.entries(settings).forEach(([key, value]) => body.set(key, value));
@@ -56,6 +56,7 @@ export function useManifestProcessing({ mode = "bongkar" }: { mode?: "bongkar" |
       setStatus("success"); setMessage(`${response.headers.get("X-Processed-Rows") ?? "0"} baris berhasil diproses. File hasil telah diunduh.`);
       setFile(null); setSettings(initialSettings); if (inputRef.current) inputRef.current.value = "";
     } catch (error) { showError(error instanceof Error ? error.message : "Terjadi kesalahan saat memproses file."); }
+    finally { onProcessingChange?.(false); }
   }
 
   function removeFile() { setFile(null); setStatus("idle"); setMessage(""); if (inputRef.current) inputRef.current.value = ""; }
