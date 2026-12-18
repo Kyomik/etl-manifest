@@ -21,5 +21,5 @@ function BinderNav({ mode, onChange, disabled }: { mode: ManifestMode; onChange:
 }
 
 function MuatPanel({ onProcessingChange }: { onProcessingChange?: (processing: boolean) => void }) {
-  return <div><p data-motion="field-group" className="mb-3 max-w-2xl text-sm leading-6 text-[#657078]">Upload manifest muat, lalu kolom yang tercantum di `field muat.txt` akan disalin ke template muat.</p><MuatUploader onProcessingChange={onProcessingChange} /></div>;
+  return <div><MuatUploader onProcessingChange={onProcessingChange} /></div>;
 }
