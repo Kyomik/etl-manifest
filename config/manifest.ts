@@ -15,3 +15,4 @@ export const maxManifestUploadBytes = manifestConfig.maxUploadMb * 1024 * 1024;
 export function isSupportedManifestFile(name: string) {
   return new RegExp(`\\.(${manifestConfig.acceptedExtensions.join("|")})$`, "i").test(name);
 }
+

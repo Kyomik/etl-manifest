@@ -24,11 +24,12 @@ export class SheetJsManifestReader implements ManifestReader {
     const range = XLSX.utils.decode_range(sheet["!ref"] ?? "A1:A1");
     const headerRow = this.findHeaderRow(sheet, range);
     const headers = this.headers(sheet, headerRow, range);
-    const requiredHeaders = this.options.requiredHeaders ?? ["NO", "CONTAINER", "WEIGHT"];
+    const requiredHeaders = (this.options.requiredHeaders ?? ["NO", "CONTAINER", "WEIGHT"]).map(normalize);
     const missing = requiredHeaders.filter((header) => !headers.has(header));
     if (missing.length) throw new Error(`Kolom manifest tidak ditemukan: ${missing.join(", ")}.`);
 
     const rows: SourceRow[] = [];
+    const rowIdentityHeader = requiredHeaders[0] ?? "NO";
     for (let row = headerRow + 1; row <= range.e.r; row += 1) {
       const values: SourceRow = {};
       let hasValue = false;
@@ -37,7 +38,7 @@ export class SheetJsManifestReader implements ManifestReader {
         if (value !== undefined && value !== null && String(value).trim() !== "") hasValue = true;
         values[header] = value;
       });
-      if (hasValue && String(values.NO ?? "").trim()) rows.push(values);
+      if (hasValue && String(values[rowIdentityHeader] ?? "").trim()) rows.push(values);
     }
     if (!rows.length) throw new Error("Tidak ada baris data pada manifest.");
     return rows;
@@ -50,7 +51,7 @@ export class SheetJsManifestReader implements ManifestReader {
         const header = normalize(sheet[XLSX.utils.encode_cell({ r: row, c: col })]?.v);
         values.add(this.options.headerAliases?.[header] ?? header);
       }
-      const requiredHeaders = this.options.requiredHeaders ?? ["NO", "CONTAINER", "WEIGHT"];
+      const requiredHeaders = (this.options.requiredHeaders ?? ["NO", "CONTAINER", "WEIGHT"]).map(normalize);
       if (requiredHeaders.every((header) => values.has(header))) return row;
     }
     throw new Error("Baris header manifest tidak ditemukan.");

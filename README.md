@@ -8,6 +8,9 @@ ManifestFlow adalah aplikasi web untuk mengubah manifest Excel menjadi format ma
 - Validasi ukuran file maksimal 20 MB.
 - Pengisian parameter yang berlaku ke seluruh baris manifest.
 - Mapping kolom manifest ke template bongkar.
+- Dukungan dua format input bongkar: format sumber lama dan format pre-filled MAN.43 2026.
+- Format MAN.43 2026 langsung disalin ke template tanpa input manual di web.
+- Workflow Muat dengan mapping pure copy dari kolom sumber ke template muat.
 - Konversi `WEIGHT` dari kilogram ke ton dengan tiga angka desimal.
 - Download hasil dalam format `.xlsx`.
 - Nilai form tersimpan saat refresh dan dihapus setelah proses berhasil.
@@ -85,8 +88,9 @@ Alur utama:
 Browser
   -> POST /api/manifest/process
   -> parse parameter
+  -> deteksi format bongkar atau muat
   -> baca manifest dengan SheetJS
-  -> terapkan field rules
+  -> terapkan field rules / copy rules
   -> tulis template dengan ExcelJS
   -> download hasil .xlsx
 ```
@@ -103,6 +107,32 @@ features/manifest/domain/field-muat.ts
 Menambahkan mapping baru dilakukan melalui aturan deklaratif tersebut. Bongkar
 menggunakan parameter manualnya sendiri, sedangkan muat bersifat pure copy dari
 kolom sumber yang tercantum di `assets/field muat.txt`.
+
+### Dua format bongkar
+
+1. **Format lama** — menggunakan sumber seperti `MANIFEST KM. MAN.xls` dengan
+   kolom `NO`, `CONTAINER`, `WEIGHT`, dan sebagainya. Format ini tetap meminta
+   parameter manual di web, lalu menerapkan mapping serta default bisnis bongkar.
+2. **Format MAN.43 2026** — file seperti
+   `MANIFEST BONGKAR MAN.43 2026.xls` sudah memiliki kolom target dan data yang
+   siap dipindahkan. Aplikasi menyembunyikan input manual dan menyalin nilai
+   berdasarkan header ke template bongkar resmi. Backend juga mengenali format
+   ini berdasarkan struktur header jika nama file diubah.
+
+Kedua jalur tetap menghasilkan `.xlsx` dari template resmi, sehingga style,
+dropdown, validasi, dan sheet pendukung tetap dipertahankan.
+
+### Format muat
+
+Workflow **Muat** menggunakan file sumber dengan sheet `container-muat` dan
+mapping yang tercantum di `assets/field muat.txt`. Nilai setiap kolom sumber
+disalin ke kolom target yang sesuai tanpa parameter manual bongkar atau default
+bisnis bongkar.
+
+Hasil Muat ditulis ke template `assets/format muat.xlsx`, sheet
+`container-muat`. Aplikasi tetap mempertahankan style, dropdown, validasi, dan
+sheet pendukung template. File sumber `.xls` maupun `.xlsx` diterima, sedangkan
+file hasil selalu diunduh sebagai `.xlsx`.
 
 Template muat yang dipakai saat ekspor adalah `assets/format muat.xlsx` pada
 sheet `container-muat`. File `.xls` dan `.xlsx` sama-sama diterima sebagai

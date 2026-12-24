@@ -8,6 +8,13 @@ function normalize(value: unknown) {
   return String(value ?? "").trim().replace(/\s+/g, " ").toUpperCase();
 }
 
+function normalizeCellValue(value: unknown) {
+  if (value && typeof value === "object" && "richText" in value && Array.isArray(value.richText)) {
+    return normalize(value.richText.map((part: { text?: string }) => part.text ?? "").join(""));
+  }
+  return normalize(value);
+}
+
 type WriterOptions = { targetSheet?: string; packagingSheet?: string };
 
 export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
@@ -24,7 +31,7 @@ export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
     const headers = this.headers(sheet, headerRow);
     const packagingOptions = this.readPackagingOptions(workbook);
     const requiredTargets = Object.keys(rows[0] ?? {});
-    const missing = requiredTargets.filter((header) => !headers.has(header));
+    const missing = requiredTargets.filter((header) => !headers.has(normalize(header)));
     if (missing.length) throw new Error(`Kolom template tidak ditemukan: ${missing.join(", ")}.`);
 
     // `rowCount` includes every styled blank row in the template (over 1,200
@@ -37,7 +44,7 @@ export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
       const rowNumber = dataStartRow + index;
       if (rowNumber > templateLastStyledRow) this.copyRowSchema(sheet, dataStartRow, rowNumber);
       Object.entries(row).forEach(([header, value]) => {
-        const cell = sheet.getCell(rowNumber, headers.get(header)!);
+        const cell = sheet.getCell(rowNumber, headers.get(normalize(header))!);
         // Ton remains textual so Excel does not reinterpret the separator.
         cell.value = header === "TON*" ? String(value) : value;
         // ExcelJS does not read the x14 validation extension used by the
@@ -69,7 +76,7 @@ export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
     for (let col = 1; col <= sheet.columnCount; col += 1) {
       // ExcelJS can throw when `.text` is read from a genuinely empty cell.
       // Header matching only needs the raw cell value and must tolerate gaps.
-      const value = normalize(sheet.getCell(row, col).value);
+      const value = normalizeCellValue(sheet.getCell(row, col).value);
       if (value) headers.set(value, col);
     }
     return headers;

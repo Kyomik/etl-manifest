@@ -7,7 +7,8 @@ export type FieldRule = {
 };
 
 function sourceValue(source: SourceRow, key: string) {
-  return String(source[key] ?? "").trim();
+  const normalizedKey = key.trim().replace(/\s+/g, " ").toUpperCase();
+  return String(source[normalizedKey] ?? "").trim();
 }
 
 function containerSize(value: string) {
@@ -62,6 +63,25 @@ export const manifestFieldRules: FieldRule[] = [
   { targetHeader: "PELABUHAN BONGKAR (DISCHARGE)", label: "Pelabuhan bongkar", resolve: () => "PALOPO" },
   { targetHeader: "STATUS MINERBA", label: "Status minerba", resolve: (_, settings) => settings.minerbaStatus },
 ];
+
+/** Columns present in the official bongkar workbook, in template order. */
+export const bongkarTemplateHeaders = [
+  "NO*", "JENIS KEMASAN*", "NOMOR CONTAINER*", "BOOKING NUMBER", "ISO CODE", "UN NUMBER",
+  "REFEER PLUG FROM DATE", "TEMPRATURE0", "TEMPERATURE CODE (FAHRENHEIT / CELCIUS)", "LOP",
+  "IMO CODE", "NAMA BARANG*", "SIZE CONTAINER*", "TIPE CONTAINER*", "OVER HEIGHT (OH) / cm",
+  "OVER WEIGHT (OW)  / cm", "OVER LENGTH (OL) / cm", "STATUS*", "HAZARDOUS (BERBAHAYA)*",
+  "NOMOR LABEL", "JUMLAH UNIT*", "TON*", "METRIK (M3)", "NO. BL*", "TANGGAL BL", "CONSIGNEE*",
+  "SHIPPER*", "ALAMAT CONSIGNEE", "ALAMAT SHIPPER", "NOTIFY", "ALAMAT NOTIFY", "MENGGANGU*",
+  "NOMOR SEAL", "PELABUHAN ASAL (LOAD PORT)", "PELABUHAN TUJUAN (DESTINATION)",
+  "PELABUHAN BONGKAR (DISCHARGE)", "STATUS MINERBA", "LHV", "NTPN ROYALTY", "NO PAB",
+] as const;
+
+/** Copy rules for a workbook that already contains target-shaped rows. */
+export const prefilledBongkarFieldRules: FieldRule[] = bongkarTemplateHeaders.map((targetHeader) => ({
+  targetHeader,
+  label: targetHeader,
+  resolve: (source) => sourceValue(source, targetHeader),
+}));
 
 export function toTargetRow(source: SourceRow, settings: ManualManifestSettings | undefined, rules: FieldRule[] = manifestFieldRules): TargetRow {
   return Object.fromEntries(rules.map((rule) => [rule.targetHeader, rule.resolve(source, settings as ManualManifestSettings)]));
