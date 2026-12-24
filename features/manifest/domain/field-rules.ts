@@ -77,11 +77,13 @@ export const bongkarTemplateHeaders = [
 ] as const;
 
 /** Copy rules for a workbook that already contains target-shaped rows. */
-export const prefilledBongkarFieldRules: FieldRule[] = bongkarTemplateHeaders.map((targetHeader) => ({
+export const prefilledManifestFieldRules: FieldRule[] = bongkarTemplateHeaders.map((targetHeader) => ({
   targetHeader,
   label: targetHeader,
   resolve: (source) => sourceValue(source, targetHeader),
 }));
+
+export const prefilledBongkarFieldRules = prefilledManifestFieldRules;
 
 export function toTargetRow(source: SourceRow, settings: ManualManifestSettings | undefined, rules: FieldRule[] = manifestFieldRules): TargetRow {
   return Object.fromEntries(rules.map((rule) => [rule.targetHeader, rule.resolve(source, settings as ManualManifestSettings)]));

@@ -3,8 +3,7 @@ import { isSupportedManifestFile, maxManifestUploadBytes } from "@/config/manife
 import { manifestServerConfig } from "@/config/manifest-server";
 import { ProcessManifest } from "@/features/manifest/application/process-manifest";
 import { toManifestUserMessage } from "@/features/manifest/application/manifest-error-message";
-import { muatFieldRules, muatSourceAliases } from "@/features/manifest/domain/field-muat";
-import { bongkarTemplateHeaders, prefilledBongkarFieldRules } from "@/features/manifest/domain/field-rules";
+import { bongkarTemplateHeaders, prefilledBongkarFieldRules, prefilledManifestFieldRules } from "@/features/manifest/domain/field-rules";
 import { parseManualManifestSettings } from "@/features/manifest/application/parse-manifest-settings";
 import { ExcelJsTemplateWriter } from "@/features/manifest/infrastructure/exceljs-template-writer";
 import { officialManifestTemplatePath } from "@/features/manifest/infrastructure/official-template";
@@ -21,10 +20,14 @@ const prefilledBongkarProcessor = new ProcessManifest(
   new ExcelJsTemplateWriter(),
   prefilledBongkarFieldRules,
 );
-const muatProcessor = new ProcessManifest(
-  new SheetJsManifestReader({ sourceSheet: "container-muat", requiredHeaders: Object.values(muatSourceAliases), headerAliases: muatSourceAliases }),
+const prefilledMuatReader = new SheetJsManifestReader({
+  sourceSheet: "container-muat",
+  requiredHeaders: bongkarTemplateHeaders.slice(0, 36),
+});
+const prefilledMuatProcessor = new ProcessManifest(
+  prefilledMuatReader,
   new ExcelJsTemplateWriter({ targetSheet: "container-muat" }),
-  muatFieldRules,
+  prefilledManifestFieldRules,
 );
 
 export async function POST(request: Request) {
@@ -46,7 +49,7 @@ export async function POST(request: Request) {
         // Fall through to the legacy bongkar reader and its manual settings.
       }
     }
-    const processor = mode === "muat" ? muatProcessor : prefilledBongkar ? prefilledBongkarProcessor : bongkarProcessor;
+    const processor = mode === "muat" ? prefilledMuatProcessor : prefilledBongkar ? prefilledBongkarProcessor : bongkarProcessor;
     const result = await processor.execute(
       input,
       template,

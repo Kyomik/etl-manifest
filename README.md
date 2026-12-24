@@ -1,6 +1,6 @@
 # ManifestFlow
 
-ManifestFlow adalah aplikasi web untuk mengubah manifest Excel menjadi format manifest bongkar yang siap diperiksa dan diunggah ke sistem tujuan.
+ManifestFlow adalah aplikasi web untuk mengubah manifest Excel menjadi format manifest Bongkar dan Muat yang siap diperiksa dan diunggah ke sistem tujuan.
 
 ## Fitur
 
@@ -101,20 +101,19 @@ Mapping kolom berada di:
 
 ```text
 features/manifest/domain/field-rules.ts
-features/manifest/domain/field-muat.ts
 ```
 
 Menambahkan mapping baru dilakukan melalui aturan deklaratif tersebut. Bongkar
-menggunakan parameter manualnya sendiri, sedangkan muat bersifat pure copy dari
-kolom sumber yang tercantum di `assets/field muat.txt`.
+menggunakan parameter manualnya sendiri, sedangkan muat menyalin seluruh kolom
+yang cocok berdasarkan header.
 
 ### Dua format bongkar
 
 1. **Format lama** — menggunakan sumber seperti `MANIFEST KM. MAN.xls` dengan
-   kolom `NO`, `CONTAINER`, `WEIGHT`, dan sebagainya. Format ini tetap meminta
+   sheet `PPO` dan kolom `NO`, `CONTAINER`, `WEIGHT`, dan sebagainya. Format ini tetap meminta
    parameter manual di web, lalu menerapkan mapping serta default bisnis bongkar.
 2. **Format MAN.43 2026** — file seperti
-   `MANIFEST BONGKAR MAN.43 2026.xls` sudah memiliki kolom target dan data yang
+   `MANIFEST BONGKAR MAN.43 2026.xls` pada sheet `container` sudah memiliki kolom target dan data yang
    siap dipindahkan. Aplikasi menyembunyikan input manual dan menyalin nilai
    berdasarkan header ke template bongkar resmi. Backend juga mengenali format
    ini berdasarkan struktur header jika nama file diubah.
@@ -124,10 +123,9 @@ dropdown, validasi, dan sheet pendukung tetap dipertahankan.
 
 ### Format muat
 
-Workflow **Muat** menggunakan file sumber dengan sheet `container-muat` dan
-mapping yang tercantum di `assets/field muat.txt`. Nilai setiap kolom sumber
-disalin ke kolom target yang sesuai tanpa parameter manual bongkar atau default
-bisnis bongkar.
+Workflow **Muat** menggunakan file sumber dengan sheet `container-muat`.
+Seluruh kolom yang cocok dengan header template disalin ke hasil berdasarkan
+nama header, tanpa parameter manual bongkar atau default bisnis bongkar.
 
 Hasil Muat ditulis ke template `assets/format muat.xlsx`, sheet
 `container-muat`. Aplikasi tetap mempertahankan style, dropdown, validasi, dan
