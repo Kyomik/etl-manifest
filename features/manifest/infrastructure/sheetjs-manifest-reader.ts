@@ -8,6 +8,7 @@ type ReaderOptions = {
   sourceSheet?: string;
   requiredHeaders?: string[];
   headerAliases?: Record<string, string>;
+  headerAliasesByColumn?: Record<number, string>;
 };
 
 function normalize(value: unknown) {
@@ -49,7 +50,8 @@ export class SheetJsManifestReader implements ManifestReader {
       const values = new Set<string>();
       for (let col = range.s.c; col <= range.e.c; col += 1) {
         const header = normalize(sheet[XLSX.utils.encode_cell({ r: row, c: col })]?.v);
-        values.add(this.options.headerAliases?.[header] ?? header);
+        const alias = this.options.headerAliasesByColumn?.[col] ?? this.options.headerAliases?.[header];
+        values.add(alias ?? header);
       }
       const requiredHeaders = (this.options.requiredHeaders ?? ["NO", "CONTAINER", "WEIGHT"]).map(normalize);
       if (requiredHeaders.every((header) => values.has(header))) return row;
@@ -62,6 +64,11 @@ export class SheetJsManifestReader implements ManifestReader {
     for (let col = range.s.c; col <= range.e.c; col += 1) {
       const header = normalize(sheet[XLSX.utils.encode_cell({ r: row, c: col })]?.v);
       if (header) headers.set(this.options.headerAliases?.[header] ?? header, col);
+    }
+    for (let col = range.s.c; col <= range.e.c; col += 1) {
+      const header = normalize(sheet[XLSX.utils.encode_cell({ r: row, c: col })]?.v);
+      const alias = this.options.headerAliasesByColumn?.[col];
+      if (header && alias && !headers.has(alias)) headers.set(alias, col);
     }
     return headers;
   }

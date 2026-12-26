@@ -22,7 +22,10 @@ const prefilledBongkarProcessor = new ProcessManifest(
 );
 const prefilledMuatReader = new SheetJsManifestReader({
   sourceSheet: "container-muat",
-  requiredHeaders: bongkarTemplateHeaders.slice(0, 36),
+  // NO. BL is optional for Muat. Some official MAN.43 files export this
+  // header differently, so map the source column by position when present.
+  requiredHeaders: bongkarTemplateHeaders.slice(0, 36).filter((header) => header !== "NO. BL*"),
+  headerAliasesByColumn: { 23: "NO. BL*" },
 });
 const prefilledMuatProcessor = new ProcessManifest(
   prefilledMuatReader,
