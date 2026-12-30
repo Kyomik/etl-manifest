@@ -11,10 +11,14 @@ const bongkarManualReader = new SheetJsManifestReader({
   sourceSheet: manifestServerConfig.sheets.bongkarManualSource,
   ...manualManifestReaderOptions,
 });
+const muatPrefilledReader = new SheetJsManifestReader({
+  sourceSheet: manifestServerConfig.sheets.muatPrefilledSource,
+  ...prefilledManifestReaderOptions,
+});
 const manifestFormatClassifier = new ManifestFormatClassifier({
   detectors: {
     bongkar: [{ format: "bongkar-prefilled", reader: bongkarPrefilledReader }],
-    muat: [],
+    muat: [{ format: "muat-prefilled", reader: muatPrefilledReader }],
   },
   fallbacks: {
     bongkar: { format: "bongkar-manual", reader: bongkarManualReader },
@@ -29,7 +33,8 @@ export async function POST(request: Request) {
     if (!isSupportedManifestFile(manifest.name)) return Response.json({ error: "File harus berformat .xls atau .xlsx." }, { status: 400 });
     if (manifest.size > maxManifestUploadBytes) return Response.json({ error: `Ukuran file maksimal ${maxManifestUploadBytes / 1024 / 1024} MB.` }, { status: 400 });
 
-    const classification = manifestFormatClassifier.classify(await manifest.arrayBuffer(), "bongkar");
+    const mode = formData.get("mode") === "muat" ? "muat" : "bongkar";
+    const classification = manifestFormatClassifier.classify(await manifest.arrayBuffer(), mode);
     return Response.json({ format: classification.format });
   } catch (error) {
     console.error("Manifest classification failed", error);

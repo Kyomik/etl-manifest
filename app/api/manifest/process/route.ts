@@ -41,7 +41,9 @@ const muatPrefilledProcessor = new ProcessManifest(
 const manifestFormatClassifier = new ManifestFormatClassifier({
   detectors: {
     bongkar: [{ format: "bongkar-prefilled", reader: bongkarPrefilledReader }],
-    muat: [],
+    // Muat currently supports the official prefilled format only. A future
+    // manual format can be added here without changing the processing flow.
+    muat: [{ format: "muat-prefilled", reader: muatPrefilledReader }],
   },
   fallbacks: {
     bongkar: { format: "bongkar-manual", reader: bongkarManualReader },
