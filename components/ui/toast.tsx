@@ -2,7 +2,7 @@
 
 import { AlertCircle, CheckCircle2, X } from "lucide-react";
 import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 type ToastTone = "success" | "error";
 
@@ -13,11 +13,14 @@ type ToastProps = {
   onDismiss?: () => void;
 };
 
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export function Toast({ tone, message, duration = 5000, onDismiss }: ToastProps) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
   const success = tone === "success";
 
-  useEffect(() => setMounted(true), []);
   useEffect(() => {
     const timeout = window.setTimeout(() => onDismiss?.(), duration);
     return () => window.clearTimeout(timeout);
