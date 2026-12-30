@@ -23,7 +23,7 @@ export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
   async write(template: Buffer, rows: TargetRow[]): Promise<Uint8Array> {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(template as unknown as ArrayBuffer);
-    const sheet = workbook.getWorksheet(this.options.targetSheet ?? manifestServerConfig.targetSheet);
+    const sheet = workbook.getWorksheet(this.options.targetSheet ?? manifestServerConfig.sheets.bongkarTarget);
     if (!sheet) throw new Error("Sheet container tidak ditemukan pada template.");
 
     const headerRow = this.findHeaderRow(sheet);
@@ -83,7 +83,7 @@ export class ExcelJsTemplateWriter implements ManifestTemplateWriter {
   }
 
   private readPackagingOptions(workbook: ExcelJS.Workbook) {
-    const sheet = workbook.getWorksheet(this.options.packagingSheet ?? manifestServerConfig.packagingSheet);
+    const sheet = workbook.getWorksheet(this.options.packagingSheet ?? manifestServerConfig.sheets.packaging);
     if (!sheet) return [];
     return [6, 7, 8]
       .map((row) => String(sheet.getCell(`A${row}`).value ?? "").trim())

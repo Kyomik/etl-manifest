@@ -1,4 +1,4 @@
-import { manifestFieldRules, toTargetRow, type FieldRule } from "../domain/field-rules";
+import { bongkarManualFieldRules, toTargetRow, type FieldRule } from "../domain/field-rules";
 import type { ManualManifestSettings, ProcessedWorkbook, SourceRow } from "../domain/types";
 
 export interface ManifestReader {
@@ -13,7 +13,7 @@ export class ProcessManifest {
   constructor(
     private readonly reader: ManifestReader,
     private readonly writer: ManifestTemplateWriter,
-    private readonly rules: FieldRule[] = manifestFieldRules,
+    private readonly rules: FieldRule[] = bongkarManualFieldRules,
   ) {}
 
   async execute(input: ArrayBuffer, template: Buffer, settings?: ManualManifestSettings): Promise<ProcessedWorkbook> {

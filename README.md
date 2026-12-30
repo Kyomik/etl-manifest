@@ -107,7 +107,7 @@ Menambahkan mapping baru dilakukan melalui aturan deklaratif tersebut. Bongkar
 menggunakan parameter manualnya sendiri, sedangkan muat menyalin seluruh kolom
 yang cocok berdasarkan header.
 
-### Dua format bongkar
+### Format bongkar
 
 1. **Format lama** — menggunakan sumber seperti `MANIFEST KM. MAN.xls` dengan
    sheet `PPO` dan kolom `NO`, `CONTAINER`, `WEIGHT`, dan sebagainya. Format ini tetap meminta
@@ -136,6 +136,26 @@ Template muat yang dipakai saat ekspor adalah `assets/format muat.xlsx` pada
 sheet `container-muat`. File `.xls` dan `.xlsx` sama-sama diterima sebagai
 sumber upload; hasil selalu `.xlsx` agar struktur template, style, validasi,
 dan sheet pendukung tetap terjaga.
+
+### Tiga workflow dan pembagian tanggung jawab
+
+Project ini memiliki tiga workflow:
+
+```text
+bongkarManualProcessor    = PPO -> container        + bongkarManualColumnConfig
+bongkarPrefilledProcessor = container -> container  + bongkarPrefilledColumnConfig
+muatPrefilledProcessor    = container-muat -> container-muat + muatPrefilledColumnConfig
+```
+
+Ketiganya memakai class `ProcessManifest` yang sama, tetapi masing-masing diberi
+reader, writer, dan aturan kolom yang sesuai. `ManifestFormatClassifier` memilih
+format bongkar berdasarkan struktur sheet dan header, bukan nama file. Mode muat
+langsung memakai workflow `muatPrefilled`.
+
+`manifestServerConfig.sheets` menyimpan nama source sheet dan target sheet untuk
+setiap workflow. `manualManifestReaderOptions` memvalidasi `NO`, `CONTAINER`, dan
+`WEIGHT`, sedangkan `prefilledManifestReaderOptions` memvalidasi header prefilled
+dan menyediakan fallback berdasarkan posisi kolom di file upload.
 
 ## Aturan input penting
 
