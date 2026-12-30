@@ -10,27 +10,35 @@ type FormatDetector = {
 
 type ClassifierOptions = {
   detectors: Record<ManifestMode, FormatDetector[]>;
-  fallbacks: Partial<Record<ManifestMode, ManifestFormat>>;
+  fallbacks: Partial<Record<ManifestMode, FormatDetector>>;
+};
+
+export type ClassifiedManifest = {
+  format: ManifestFormat;
+  rows: ReturnType<ManifestReader["read"]>;
 };
 
 export class ManifestFormatClassifier {
   constructor(private readonly options: ClassifierOptions) {}
 
-  classify(input: ArrayBuffer, mode: ManifestMode): ManifestFormat {
+  classify(input: ArrayBuffer, mode: ManifestMode): ClassifiedManifest {
     for (const detector of this.options.detectors[mode]) {
-      if (this.canRead(detector.reader, input)) return detector.format;
+      const rows = this.tryRead(detector.reader, input);
+      if (rows) return { format: detector.format, rows };
     }
     const fallback = this.options.fallbacks[mode];
-    if (fallback) return fallback;
+    if (fallback) {
+      const rows = fallback.reader.read(input);
+      return { format: fallback.format, rows };
+    }
     throw new Error("Format manifest tidak dikenali.");
   }
 
-  private canRead(reader: ManifestReader, input: ArrayBuffer) {
+  private tryRead(reader: ManifestReader, input: ArrayBuffer) {
     try {
-      reader.read(input);
-      return true;
+      return reader.read(input);
     } catch {
-      return false;
+      return undefined;
     }
   }
 }

@@ -16,9 +16,9 @@ export class ProcessManifest {
     private readonly rules: FieldRule[] = bongkarManualFieldRules,
   ) {}
 
-  async execute(input: ArrayBuffer, template: Buffer, settings?: ManualManifestSettings): Promise<ProcessedWorkbook> {
-    const sourceRows = this.reader.read(input);
-    const rows = sourceRows.map((row) => toTargetRow(row, settings, this.rules));
+  async execute(input: ArrayBuffer, template: Buffer, settings?: ManualManifestSettings, sourceRows?: SourceRow[]): Promise<ProcessedWorkbook> {
+    const rowsToProcess = sourceRows ?? this.reader.read(input);
+    const rows = rowsToProcess.map((row) => toTargetRow(row, settings, this.rules));
     return {
       file: await this.writer.write(template, rows),
       summary: { processedRows: rows.length, appliedFields: this.rules.map((rule) => rule.label) },

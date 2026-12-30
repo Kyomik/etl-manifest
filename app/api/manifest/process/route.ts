@@ -10,11 +10,12 @@ import { ExcelJsTemplateWriter } from "@/features/manifest/infrastructure/excelj
 import { officialManifestTemplatePath } from "@/features/manifest/infrastructure/official-template";
 import { manualManifestReaderOptions, prefilledManifestReaderOptions, SheetJsManifestReader } from "@/features/manifest/infrastructure/sheetjs-manifest-reader";
 
+const bongkarManualReader = new SheetJsManifestReader({
+  sourceSheet: manifestServerConfig.sheets.bongkarManualSource,
+  ...manualManifestReaderOptions,
+});
 const bongkarManualProcessor = new ProcessManifest(
-  new SheetJsManifestReader({
-    sourceSheet: manifestServerConfig.sheets.bongkarManualSource,
-    ...manualManifestReaderOptions,
-  }),
+  bongkarManualReader,
   new ExcelJsTemplateWriter({ targetSheet: manifestServerConfig.sheets.bongkarTarget }),
 );
 const bongkarPrefilledReader = new SheetJsManifestReader({
@@ -40,9 +41,11 @@ const muatPrefilledProcessor = new ProcessManifest(
 const manifestFormatClassifier = new ManifestFormatClassifier({
   detectors: {
     bongkar: [{ format: "bongkar-prefilled", reader: bongkarPrefilledReader }],
-    muat: [{ format: "muat-prefilled", reader: muatPrefilledReader }],
+    muat: [],
   },
-  fallbacks: { bongkar: "bongkar-manual" },
+  fallbacks: {
+    bongkar: { format: "bongkar-manual", reader: bongkarManualReader },
+  },
 });
 const processors: Record<ManifestFormat, ProcessManifest> = {
   "bongkar-manual": bongkarManualProcessor,
@@ -60,12 +63,14 @@ export async function POST(request: Request) {
     if (manifest.size > maxManifestUploadBytes) return Response.json({ error: `Ukuran file maksimal ${maxManifestUploadBytes / 1024 / 1024} MB.` }, { status: 400 });
     const template = await readFile(officialManifestTemplatePath(process.cwd(), mode));
     const input = await manifest.arrayBuffer();
-    const format = manifestFormatClassifier.classify(input, mode);
+    const classification = manifestFormatClassifier.classify(input, mode);
+    const { format } = classification;
     const processor = processors[format];
     const result = await processor.execute(
       input,
       template,
       format === "bongkar-manual" ? parseManualManifestSettings(formData) : undefined,
+      classification.rows,
     );
     const filename = `${manifestServerConfig.outputPrefixes[mode]}-${new Date().toISOString().slice(0, 10)}.xlsx`;
     const responseBody = new Uint8Array(result.file).buffer as ArrayBuffer;
