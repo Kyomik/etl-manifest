@@ -7,8 +7,11 @@ function positiveNumber(value: string | undefined, fallback: number) {
 
 export const manifestConfig = {
   maxUploadMb: positiveNumber(process.env.NEXT_PUBLIC_MANIFEST_MAX_UPLOAD_MB, DEFAULT_MAX_UPLOAD_MB),
-  acceptedExtensions: ["xls", "xlsx"] as const,
+  acceptedExtensions: ["xls", "xlsx", "ods"] as const,
 };
+
+export const acceptedManifestExtensionsLabel = manifestConfig.acceptedExtensions.map((extension) => `.${extension}`).join(", ");
+export const unsupportedManifestFileMessage = `File harus berformat ${acceptedManifestExtensionsLabel}.`;
 
 export const maxManifestUploadBytes = manifestConfig.maxUploadMb * 1024 * 1024;
 

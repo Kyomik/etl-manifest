@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { isSupportedManifestFile, maxManifestUploadBytes } from "@/config/manifest";
+import { acceptedManifestExtensionsLabel, isSupportedManifestFile, maxManifestUploadBytes } from "@/config/manifest";
 import type { ManualManifestSettings } from "@/features/manifest/domain/types";
 
 export type ProcessingStatus = "idle" | "processing" | "success" | "error";
@@ -40,7 +40,7 @@ export function useManifestProcessing({ mode = "bongkar", onProcessingChange }: 
 
   async function selectFile(nextFile: File | undefined) {
     if (!nextFile) return;
-    if (!isSupportedManifestFile(nextFile.name)) return showError("Gunakan file Excel berformat .xls atau .xlsx.");
+    if (!isSupportedManifestFile(nextFile.name)) return showError(`Gunakan file spreadsheet berformat ${acceptedManifestExtensionsLabel}.`);
     if (nextFile.size > maxManifestUploadBytes) return showError(`Ukuran file maksimal ${maxManifestUploadBytes / 1024 / 1024} MB.`);
     setFile(nextFile); setFormat(mode === "muat" ? "bongkar-manual" : "unknown"); setStatus("idle"); setMessage("");
     if (mode !== "bongkar") return;
