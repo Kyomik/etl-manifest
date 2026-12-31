@@ -1,4 +1,5 @@
 import type { ManualManifestSettings, SourceRow, TargetRow } from "./types";
+import { formatKilogramsAsTons, normalizeNumericSeparator } from "./numeric-format";
 
 export type FieldRule<TSettings = unknown> = {
   targetHeader: string;
@@ -11,34 +12,6 @@ function sourceValue(source: SourceRow, key: string) {
   return String(source[normalizedKey] ?? "").trim();
 }
 
-function normalizeNumericSeparator(value: string) {
-  const compact = value.replace(/\s/g, "");
-  const lastComma = compact.lastIndexOf(",");
-  const lastDot = compact.lastIndexOf(".");
-
-  if (lastComma >= 0 && lastDot >= 0) {
-    const decimalSeparator = lastComma > lastDot ? "," : ".";
-    const thousandsSeparator = decimalSeparator === "," ? "." : ",";
-    return compact.replaceAll(thousandsSeparator, "").replace(decimalSeparator, ".");
-  }
-
-  return compact.replace(",", ".");
-}
-
-function parseNumericValue(value: string) {
-  const normalized = normalizeNumericSeparator(value);
-  if (!/^\d+(\.\d+)?$/.test(normalized)) throw new Error(`Berat tidak valid: "${value}".`);
-  return Number(normalized);
-}
-
-function kilogramsToTons(value: string) {
-  return parseNumericValue(value) / 1000;
-}
-
-function formatTons(value: number) {
-  return value.toFixed(3);
-}
-
 function containerSize(value: string) {
   const match = value.match(/\b(20|40|45)\b/);
   if (!match) throw new Error(`Ukuran container tidak valid: "${value}".`);
@@ -46,7 +19,7 @@ function containerSize(value: string) {
 }
 
 function formattedWeight(value: string) {
-  return formatTons(kilogramsToTons(value));
+  return formatKilogramsAsTons(value);
 }
 
 /**
