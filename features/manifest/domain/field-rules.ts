@@ -1,9 +1,9 @@
 import type { ManualManifestSettings, SourceRow, TargetRow } from "./types";
 
-export type FieldRule = {
+export type FieldRule<TSettings = unknown> = {
   targetHeader: string;
   label: string;
-  resolve: (source: SourceRow, settings: ManualManifestSettings) => string | number;
+  resolve(source: SourceRow, settings: TSettings): string | number;
 };
 
 function sourceValue(source: SourceRow, key: string) {
@@ -53,7 +53,7 @@ function formattedWeight(value: string) {
  * Declarative mapping rules. Add a target field here; parsing and workbook
  * writing remain unchanged (Open/Closed Principle).
  */
-export const bongkarManualFieldRules: FieldRule[] = [
+export const bongkarManualFieldRules: FieldRule<ManualManifestSettings>[] = [
   { targetHeader: "NO*", label: "No", resolve: (source) => sourceValue(source, "NO") },
   { targetHeader: "JENIS KEMASAN*", label: "Jenis kemasan", resolve: (_, settings) => settings.packageType },
   { targetHeader: "NOMOR CONTAINER*", label: "Nomor container", resolve: (source) => sourceValue(source, "CONTAINER") },
@@ -90,7 +90,7 @@ export const prefilledManifestHeaders = [
 ] as const;
 
 /** Copy rules for a workbook that already contains target-shaped rows. */
-export const prefilledManifestColumnRules: FieldRule[] = prefilledManifestHeaders.map((targetHeader) => ({
+export const prefilledManifestColumnRules: FieldRule<unknown>[] = prefilledManifestHeaders.map((targetHeader) => ({
   targetHeader,
   label: targetHeader,
   resolve: (source) => {
@@ -104,6 +104,6 @@ export const bongkarManualColumnConfig = bongkarManualFieldRules;
 export const bongkarPrefilledColumnConfig = prefilledManifestColumnRules;
 export const muatPrefilledColumnConfig = prefilledManifestColumnRules;
 
-export function toTargetRow(source: SourceRow, settings: ManualManifestSettings | undefined, rules: FieldRule[] = bongkarManualFieldRules): TargetRow {
-  return Object.fromEntries(rules.map((rule) => [rule.targetHeader, rule.resolve(source, settings as ManualManifestSettings)]));
+export function toTargetRow<TSettings>(source: SourceRow, settings: TSettings | undefined, rules: FieldRule<TSettings>[]): TargetRow {
+  return Object.fromEntries(rules.map((rule) => [rule.targetHeader, rule.resolve(source, settings as TSettings)]));
 }

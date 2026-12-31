@@ -1,36 +1,12 @@
-import { isSupportedManifestFile, maxManifestUploadBytes } from "@/config/manifest";
-import { manifestServerConfig } from "@/config/manifest-server";
-import { ManifestFormatClassifier } from "@/features/manifest/application/classify-manifest-format";
-import { manualManifestReaderOptions, prefilledManifestReaderOptions, SheetJsManifestReader } from "@/features/manifest/infrastructure/sheetjs-manifest-reader";
-
-const bongkarPrefilledReader = new SheetJsManifestReader({
-  sourceSheet: manifestServerConfig.sheets.bongkarPrefilledSource,
-  ...prefilledManifestReaderOptions,
-});
-const bongkarManualReader = new SheetJsManifestReader({
-  sourceSheet: manifestServerConfig.sheets.bongkarManualSource,
-  ...manualManifestReaderOptions,
-});
-const muatPrefilledReader = new SheetJsManifestReader({
-  sourceSheet: manifestServerConfig.sheets.muatPrefilledSource,
-  ...prefilledManifestReaderOptions,
-});
-const manifestFormatClassifier = new ManifestFormatClassifier({
-  detectors: {
-    bongkar: [{ format: "bongkar-prefilled", reader: bongkarPrefilledReader }],
-    muat: [{ format: "muat-prefilled", reader: muatPrefilledReader }],
-  },
-  fallbacks: {
-    bongkar: { format: "bongkar-manual", reader: bongkarManualReader },
-  },
-});
+import { isSupportedManifestFile, maxManifestUploadBytes, unsupportedManifestFileMessage } from "@/config/manifest";
+import { manifestFormatClassifier } from "@/features/manifest/manifest-workflows";
 
 export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const manifest = formData.get("manifest");
     if (!(manifest instanceof File)) return Response.json({ error: "Pilih file manifest terlebih dahulu." }, { status: 400 });
-    if (!isSupportedManifestFile(manifest.name)) return Response.json({ error: "File harus berformat .xls atau .xlsx." }, { status: 400 });
+    if (!isSupportedManifestFile(manifest.name)) return Response.json({ error: unsupportedManifestFileMessage }, { status: 400 });
     if (manifest.size > maxManifestUploadBytes) return Response.json({ error: `Ukuran file maksimal ${maxManifestUploadBytes / 1024 / 1024} MB.` }, { status: 400 });
 
     const mode = formData.get("mode") === "muat" ? "muat" : "bongkar";
